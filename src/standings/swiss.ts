@@ -1,43 +1,27 @@
 /**
  * GC-Stats — swiss module
  *
- * Ranks entries by wins, then a configurable tiebreaker chain (points,
- * Buchholz, round diff, seed), matching the pairing engine's own ordering.
+ * Swiss standings, ranked by match record then the configured tiebreakers.
  *
  * @copyright Copyright (c) 2026 Osthelia — Bracket-Engine
  * @license   https://github.com/Osthelia/Bracket-Engine/blob/main/LICENSE.md MIT
  * @link      https://github.com/Osthelia/Bracket-Engine
  */
 
-import type { StandingsCalculator, StandingsEntry, RankedStandingsEntry } from "./types";
-import { assignRanks } from "./types";
+import type { StandingsCalculator, StandingsEntry, StandingsTiebreaker, RankedStandingsEntry } from "./types";
+import { rankEntries } from "./rank";
 
-export type SwissStandingsTiebreaker = "points" | "buchholz" | "map_diff" | "round_diff" | "seed";
+export type SwissStandingsTiebreaker = StandingsTiebreaker;
 
 export interface SwissStandingsConfig {
-  tiebreakers: SwissStandingsTiebreaker[];
+  tiebreakers: readonly SwissStandingsTiebreaker[];
 }
 
-/** Wins first, then Buchholz (or whatever tiebreaker chain the container's
- *  `container_standings_rules` configures), matching the same ordering the
- *  pairing engine itself uses to sort score groups. */
+/** Match record first, then the configured tiebreaker chain (see rankEntries). */
 export function createSwissStandings(config: SwissStandingsConfig): StandingsCalculator {
   return {
     recompute(entries: StandingsEntry[]): RankedStandingsEntry[] {
-      const sorted = [...entries].sort((a, b) => compare(a, b, config.tiebreakers));
-      return assignRanks(sorted, (a, b) => compare(a, b, config.tiebreakers) === 0);
+      return rankEntries(entries, config.tiebreakers);
     },
   };
-}
-
-function compare(a: StandingsEntry, b: StandingsEntry, tiebreakers: SwissStandingsTiebreaker[]): number {
-  if (a.wins !== b.wins) return b.wins - a.wins;
-  for (const tb of tiebreakers) {
-    if (tb === "points" && (a.points ?? 0) !== (b.points ?? 0)) return (b.points ?? 0) - (a.points ?? 0);
-    if (tb === "buchholz" && a.buchholz !== b.buchholz) return b.buchholz - a.buchholz;
-    if (tb === "map_diff" && (a.mapDiff ?? 0) !== (b.mapDiff ?? 0)) return (b.mapDiff ?? 0) - (a.mapDiff ?? 0);
-    if (tb === "round_diff" && a.roundDiff !== b.roundDiff) return b.roundDiff - a.roundDiff;
-    if (tb === "seed" && a.seed !== b.seed) return a.seed - b.seed;
-  }
-  return a.seed - b.seed;
 }

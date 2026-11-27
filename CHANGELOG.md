@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- Ties are broken group by group: when a rule splits a tie, the teams still tied start the chain again between themselves.
+- New head to head input `meetings` (match wins and losses, map and round difference per opponent). `headToHead` is deprecated.
+- `head_to_head` compares the match score between all tied teams, and is now accepted by Swiss standings.
+- New `h2h_map_diff` and `h2h_round_diff` tiebreakers for two team ties, and the `GAME_CHANGERS_TIEBREAKERS` chain.
+- With the same number of wins, fewer losses now rank first.
+- `assignRanks` is removed, use `rankEntries`.
+
 ## 1.1.1
 
 - Swiss and round robin tiebreakers accept `map_diff` (maps won minus maps lost), read from the new optional `mapDiff` of standings and Swiss pairing entries.

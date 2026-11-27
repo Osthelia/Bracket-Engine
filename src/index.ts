@@ -20,6 +20,7 @@ export * from "./generators/round-robin";
 export * from "./generators/gsl-group";
 export * from "./generators/swiss-pairing-engine";
 export * from "./standings/types";
+export * from "./standings/rank";
 export * from "./standings/round-robin";
 export * from "./standings/swiss";
 export * from "./resolution/resolve-match";

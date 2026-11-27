@@ -9,6 +9,16 @@
  * @link      https://github.com/Osthelia/Bracket-Engine
  */
 
+export type StandingsTiebreaker = "points" | "buchholz" | "map_diff" | "round_diff" | "head_to_head" | "h2h_map_diff" | "h2h_round_diff" | "seed";
+
+/** Results of one entry against one opponent, seen from the entry. */
+export interface HeadToHeadRecord {
+  wins: number;
+  losses: number;
+  mapDiff: number;
+  roundDiff: number;
+}
+
 export interface StandingsEntry {
   id: string;
   seed: number;
@@ -18,7 +28,10 @@ export interface StandingsEntry {
   roundDiff: number;
   /** Maps won minus maps lost, omitted (treated as 0) when the caller does not track it. */
   mapDiff?: number;
-  headToHead?: Map<string, "win" | "loss">; // opponentId -> result, round-robin only
+  /** opponentId -> every meeting with that opponent. */
+  meetings?: Map<string, HeadToHeadRecord>;
+  /** @deprecated Use `meetings`, this holds one result per opponent and is only read without it. */
+  headToHead?: Map<string, "win" | "loss">;
   /** Optional configurable points tally (match/map/round win, forfeit win —
    *  the actual point VALUES are a caller concern, this is just a generic
    *  sortable score) — omitted (treated as 0) when a container has no
@@ -33,16 +46,4 @@ export interface RankedStandingsEntry extends StandingsEntry {
 export interface StandingsCalculator {
   /** Returns entries sorted best-to-worst, with `rank` assigned (ties share a rank). */
   recompute(entries: StandingsEntry[]): RankedStandingsEntry[];
-}
-
-/** Assigns ranks from an already best-to-worst sorted list, giving equal
- *  rank to entries the comparator considers tied (standard competition
- *  ranking: 1,2,2,4 — not 1,2,2,3). */
-export function assignRanks<T>(sorted: T[], isTied: (a: T, b: T) => boolean): (T & { rank: number })[] {
-  const result: (T & { rank: number })[] = [];
-  for (let i = 0; i < sorted.length; i++) {
-    const rank = i > 0 && isTied(sorted[i - 1]!, sorted[i]!) ? result[i - 1]!.rank : i + 1;
-    result.push({ ...sorted[i]!, rank });
-  }
-  return result;
 }
