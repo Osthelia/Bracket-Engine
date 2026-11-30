@@ -8,12 +8,12 @@
  * @link      https://github.com/Osthelia/Bracket-Engine
  */
 
-import type { StandingsCalculator, StandingsEntry, StandingsTiebreaker, RankedStandingsEntry } from "./types";
+import type { StandingsCalculator, StandingsEntry, StandingsTiebreaker, RankedStandingsEntry, RankOptions } from "./types";
 import { rankEntries } from "./rank";
 
 export type RoundRobinTiebreaker = Exclude<StandingsTiebreaker, "buchholz">;
 
-export interface RoundRobinStandingsConfig {
+export interface RoundRobinStandingsConfig extends RankOptions {
   tiebreakers: readonly RoundRobinTiebreaker[];
 }
 
@@ -21,7 +21,7 @@ export interface RoundRobinStandingsConfig {
 export function createRoundRobinStandings(config: RoundRobinStandingsConfig): StandingsCalculator {
   return {
     recompute(entries: StandingsEntry[]): RankedStandingsEntry[] {
-      return rankEntries(entries, config.tiebreakers);
+      return rankEntries(entries, config.tiebreakers, config);
     },
   };
 }

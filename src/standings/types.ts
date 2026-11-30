@@ -39,6 +39,12 @@ export interface StandingsEntry {
   points?: number;
 }
 
+export interface RankOptions {
+  /** Default true: teams still tied after a rule split a tie start the chain again.
+   *  False: they carry on with the next rule of the chain. */
+  tiebreakerReset?: boolean;
+}
+
 export interface RankedStandingsEntry extends StandingsEntry {
   rank: number;
 }

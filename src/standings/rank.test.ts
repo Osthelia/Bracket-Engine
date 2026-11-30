@@ -66,6 +66,16 @@ describe("rankEntries, Game Changers chain", () => {
     expect(rank([a, b, c])).toEqual(["1a", "2b", "3c"]);
   });
 
+  it("carries on with the next rule after a split when the reset is off", () => {
+    const a = entry("a", { mapDiff: 3 });
+    const b = entry("b", { mapDiff: 3, roundDiff: 40 });
+    const c = entry("c", { mapDiff: -1 });
+    beat(a, b);
+    beat(b, c);
+    beat(c, a);
+    expect(rankEntries([a, b, c], GAME_CHANGERS_TIEBREAKERS, { tiebreakerReset: false }).map((e) => `${e.rank}${e.id}`)).toEqual(["1b", "2a", "3c"]);
+  });
+
   it("gives first place to the head to head leader, then restarts for the others", () => {
     const a = entry("a", { mapDiff: -5 });
     const b = entry("b", { mapDiff: 9 });

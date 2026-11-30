@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+
+- New `tiebreakerReset` option of `rankEntries`, Swiss and round robin standings. On by default (teams still tied after a split start the chain again), off they carry on with the next rule.
+
 ## 1.2.1
 
 - Editor: the cross that removes a link is no longer hidden behind a match.
