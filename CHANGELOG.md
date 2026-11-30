@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+- Viewer: a match view with `forfeit` marks the losing side (labels `forfeitMark` and `forfeitName`).
+
 ## 1.3.0
 
 - New `tiebreakerReset` option of `rankEntries`, Swiss and round robin standings. On by default (teams still tied after a split start the chain again), off they carry on with the next rule.

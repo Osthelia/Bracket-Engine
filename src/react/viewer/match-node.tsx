@@ -13,6 +13,7 @@ export type MatchNodeData = {
   scoreA: number | null;
   scoreB: number | null;
   winnerSide: "a" | "b" | null;
+  forfeit: { mark: string; name: string } | null;
   tbdLabel: string;
   href: string | null;
 };
@@ -29,7 +30,21 @@ export const MATCH_NODE_HEIGHT = NODE_HEIGHT;
 
 const HANDLE_STYLE = { top: CENTER_Y, background: "transparent", border: "none" };
 
-function SideRow({ entrant, score, isWinner, isLoser, tbdLabel }: { entrant: BracketEntrantView | null; score: number | null; isWinner: boolean; isLoser: boolean; tbdLabel: string }) {
+function SideRow({
+  entrant,
+  score,
+  isWinner,
+  isLoser,
+  tbdLabel,
+  forfeit,
+}: {
+  entrant: BracketEntrantView | null;
+  score: number | null;
+  isWinner: boolean;
+  isLoser: boolean;
+  tbdLabel: string;
+  forfeit: MatchNodeData["forfeit"];
+}) {
   const { renderLogo } = useViewerEnv();
   return (
     <div className="flex items-center justify-between gap-2 px-2.5" style={{ height: ROW_HEIGHT }}>
@@ -39,7 +54,12 @@ function SideRow({ entrant, score, isWinner, isLoser, tbdLabel }: { entrant: Bra
           {entrant?.name ?? tbdLabel}
         </span>
       </span>
-      {score !== null && <span className={cn("font-mono text-[12.5px] tabular-nums", isWinner ? "font-extrabold text-primary" : "text-subtle-foreground")}>{score}</span>}
+      {isLoser && forfeit && (
+        <abbr title={forfeit.name} className="font-mono text-[11px] font-bold text-subtle-foreground no-underline">
+          {forfeit.mark}
+        </abbr>
+      )}
+      {score !== null && !(isLoser && forfeit) && <span className={cn("font-mono text-[12.5px] tabular-nums", isWinner ? "font-extrabold text-primary" : "text-subtle-foreground")}>{score}</span>}
     </div>
   );
 }
@@ -64,8 +84,8 @@ export function MatchNode({ data }: NodeProps & { data: MatchNodeData }) {
       </div>
 
       <div className="divide-y divide-border">
-        <SideRow entrant={data.entrantA} score={data.scoreA} isWinner={data.winnerSide === "a"} isLoser={data.winnerSide === "b"} tbdLabel={data.tbdLabel} />
-        <SideRow entrant={data.entrantB} score={data.scoreB} isWinner={data.winnerSide === "b"} isLoser={data.winnerSide === "a"} tbdLabel={data.tbdLabel} />
+        <SideRow entrant={data.entrantA} score={data.scoreA} isWinner={data.winnerSide === "a"} isLoser={data.winnerSide === "b"} tbdLabel={data.tbdLabel} forfeit={data.forfeit} />
+        <SideRow entrant={data.entrantB} score={data.scoreB} isWinner={data.winnerSide === "b"} isLoser={data.winnerSide === "a"} tbdLabel={data.tbdLabel} forfeit={data.forfeit} />
       </div>
 
       {/* Winner and loser leave from the same point, React Flow needs one handle per edge endpoint */}

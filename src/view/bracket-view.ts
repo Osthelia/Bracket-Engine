@@ -4,6 +4,9 @@ export interface BracketEntrantView {
   logoUrl?: string | null;
 }
 
+// Why a match was decided without being played
+export type BracketForfeit = "forfeit" | "no_show" | "disqualification";
+
 export interface BracketMatchView {
   id: string;
   containerId: string;
@@ -18,6 +21,8 @@ export interface BracketMatchView {
   scoreA: number | null;
   scoreB: number | null;
   winnerId: string | null;
+  // Marked on the side that did not win
+  forfeit?: BracketForfeit | null;
 }
 
 export interface BracketEdgeView {

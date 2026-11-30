@@ -111,6 +111,7 @@ function Canvas({ containers, matchHref, t }: { containers: BracketContainerView
           scoreA: m.scoreA,
           scoreB: m.scoreB,
           winnerSide: m.winnerId === null ? null : m.winnerId === m.entrantA?.id ? "a" : m.winnerId === m.entrantB?.id ? "b" : null,
+          forfeit: m.forfeit ? { mark: t.forfeitMark(m.forfeit), name: t.forfeitName(m.forfeit) } : null,
           tbdLabel,
           href: matchHref ? matchHref(m.id) : null,
         },
