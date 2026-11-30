@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Editor: the cross that removes a link is no longer hidden behind a match.
+- Viewer: a small bracket is no longer zoomed past its real size, and the zoom hint no longer covers a match.
+
 ## 1.2.0
 
 - Ties are broken group by group: when a rule splits a tie, the teams still tied start the chain again between themselves.

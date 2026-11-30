@@ -368,7 +368,7 @@ function Inner({ data, onSave, onSaved, errorMessage }: Omit<StageEditorProps, "
         </div>
       )}
 
-      <div className="h-[640px] rounded-lg border border-border [&_.react-flow__edgelabel-renderer]:z-[2000]">
+      <div className="h-[640px] rounded-lg border border-border">
         <ReactFlow<CanvasNode>
           nodes={displayNodes}
           edges={displayEdges}
