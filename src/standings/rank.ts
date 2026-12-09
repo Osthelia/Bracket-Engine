@@ -46,6 +46,8 @@ function applyTiebreaker(group: StandingsEntry[], tiebreaker: StandingsTiebreake
       return splitBy(group, (e) => [e.points ?? 0]);
     case "buchholz":
       return splitBy(group, (e) => [e.buchholz]);
+    case "buchholz_median":
+      return splitBy(group, (e) => [e.buchholzMedian ?? 0]);
     case "map_diff":
       return splitBy(group, (e) => [e.mapDiff ?? 0]);
     case "round_diff":
@@ -54,6 +56,8 @@ function applyTiebreaker(group: StandingsEntry[], tiebreaker: StandingsTiebreake
       return splitBy(group, (e) => [-e.seed]);
     case "head_to_head":
       return splitByHeadToHead(group);
+    case "head_to_head_points":
+      return splitBy(group, (e) => [headToHeadPoints(e, group)]);
     case "h2h_map_diff":
     case "h2h_round_diff": {
       const [first, second] = group;
@@ -76,6 +80,19 @@ function splitByHeadToHead(group: StandingsEntry[]): StandingsEntry[][] {
   }
   const sweeper = group.find((e) => others(e).every((o) => meeting(e, o).wins > meeting(e, o).losses));
   return sweeper ? [[sweeper], others(sweeper)] : [group];
+}
+
+/** Toornament's head to head: the points a team took in its matches against the other tied teams, a win being worth
+ *  2 and a loss 0. Unlike `head_to_head`, teams that have not all met equally often are still compared, by points. */
+export const HEAD_TO_HEAD_POINTS = { win: 2, loss: 0 } as const;
+
+function headToHeadPoints(entry: StandingsEntry, group: StandingsEntry[]): number {
+  return group
+    .filter((o) => o.id !== entry.id)
+    .reduce((sum, o) => {
+      const m = meeting(entry, o);
+      return sum + m.wins * HEAD_TO_HEAD_POINTS.win + m.losses * HEAD_TO_HEAD_POINTS.loss;
+    }, 0);
 }
 
 function meeting(entry: StandingsEntry, opponent: StandingsEntry): HeadToHeadRecord {

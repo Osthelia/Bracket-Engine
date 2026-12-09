@@ -9,7 +9,7 @@
  * @link      https://github.com/Osthelia/Bracket-Engine
  */
 
-export type StandingsTiebreaker = "points" | "buchholz" | "map_diff" | "round_diff" | "head_to_head" | "h2h_map_diff" | "h2h_round_diff" | "seed";
+export type StandingsTiebreaker = "points" | "buchholz" | "buchholz_median" | "map_diff" | "round_diff" | "head_to_head" | "head_to_head_points" | "h2h_map_diff" | "h2h_round_diff" | "seed";
 
 /** Results of one entry against one opponent, seen from the entry. */
 export interface HeadToHeadRecord {
@@ -25,6 +25,8 @@ export interface StandingsEntry {
   wins: number;
   losses: number;
   buchholz: number; // hundredths
+  /** Median-Buchholz in hundredths (see `medianBuchholz`), omitted (treated as 0) when the caller does not track it. */
+  buchholzMedian?: number;
   roundDiff: number;
   /** Maps won minus maps lost, omitted (treated as 0) when the caller does not track it. */
   mapDiff?: number;

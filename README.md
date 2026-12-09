@@ -34,7 +34,7 @@ validateGraph(graph);
 | Area | Exports |
 |---|---|
 | Model | `BracketGraph`, `MatchNode`, `BracketEdge`, `SeedSource` |
-| Generators | `generateSingleElimination`, `generateDoubleElimination`, `generateTripleElimination`, `generateRoundRobin`, `generateGslGroup`, Swiss pairing (`pairRound`, `groupByRecord`, `recomputeBuchholz`) |
+| Generators | `generateSingleElimination`, `generateDoubleElimination`, `generateTripleElimination`, `generateRoundRobin`, `generateGslGroup`, Swiss pairing (`pairRound`, `groupByRecord`, `recomputeBuchholz`, `medianBuchholz`) |
 | Validation | `validateGraph`, `validateStageGraph` |
 | Resolution | `resolveMatchInGraph` |
 | Standings | `createRoundRobinStandings`, `createSwissStandings` |

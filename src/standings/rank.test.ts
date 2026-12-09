@@ -111,3 +111,36 @@ describe("rankEntries, Game Changers chain", () => {
     expect(rank([entry("a", { losses: 2, mapDiff: 9 }), entry("b", { losses: 0 })])).toEqual(["1b", "2a"]);
   });
 });
+
+describe("rankEntries, head to head points", () => {
+  const byPoints = (entries: StandingsEntry[]) => rankEntries(entries, ["head_to_head_points", "seed"]).map((e) => `${e.rank}${e.id}`);
+
+  it("compares teams that have not all met, where head_to_head needs a sweeper", () => {
+    // Swiss: a and c both beat b, but never met each other.
+    const a = entry("a", { seed: 3 });
+    const b = entry("b", { seed: 1 });
+    const c = entry("c", { seed: 2 });
+    beat(a, b);
+    beat(c, b);
+    expect(rankEntries([a, b, c], ["head_to_head", "seed"]).map((e) => e.id)).toEqual(["b", "c", "a"]);
+    // a and c have 2 points each, b none. a and c have no points against each other, the seed decides.
+    expect(byPoints([a, b, c])).toEqual(["1c", "2a", "3b"]);
+  });
+
+  it("only counts matches between the teams still tied", () => {
+    const a = entry("a", { seed: 1 });
+    const b = entry("b", { seed: 2 });
+    const outside = entry("x", { wins: 0, losses: 3 });
+    beat(b, outside);
+    beat(b, outside);
+    beat(a, b);
+    expect(byPoints([a, b, outside])).toEqual(["1a", "2b", "3x"]);
+  });
+
+  it("gives no point to either team of a match both lost (a double forfeit)", () => {
+    const a = entry("a", { seed: 2 });
+    const b = entry("b", { seed: 1 });
+    for (const [from, to] of [[a, b], [b, a]] as const) from.meetings!.set(to.id, { wins: 0, losses: 1, mapDiff: 0, roundDiff: 0 });
+    expect(byPoints([a, b])).toEqual(["1b", "2a"]);
+  });
+});

@@ -13,6 +13,7 @@ import {
   pairRound,
   groupByRecord,
   recomputeBuchholz,
+  medianBuchholz,
   type SwissConfig,
   type SwissEntrant,
   type SwissHistoryEntry,
@@ -89,6 +90,23 @@ describe("pairRound", () => {
     expect(allIds).not.toContain("qualified");
     expect(allIds).not.toContain("eliminated");
     expect(result.pairings).toHaveLength(2);
+  });
+
+  it("orders a score group by median-buchholz when it is the tiebreaker", () => {
+    const record = { wins: 1, losses: 0 };
+    const entrants = [
+      makeEntrant("e1", 1, { ...record, buchholzMedian: 400 }),
+      makeEntrant("e2", 2, { ...record, buchholzMedian: 200 }),
+      makeEntrant("e3", 3, { ...record, buchholzMedian: 100 }),
+      makeEntrant("e4", 4, { ...record, buchholzMedian: 300 }),
+    ];
+    const pairsOf = (tiebreakers: SwissConfig["tiebreakers"]) =>
+      pairRound({ round: 2, entrants, history: [], config: { ...BASE_CONFIG, tiebreakers } })
+        .pairings.map((p) => [p.aId, p.bId].sort().join("-"))
+        .sort();
+    // Order e1, e4, e2, e3: top half against bottom half.
+    expect(pairsOf(["buchholz_median", "seed"])).toEqual(["e1-e2", "e3-e4"]);
+    expect(pairsOf(["seed"])).toEqual(["e1-e3", "e2-e4"]);
   });
 
   it("uses the configured bestOf for the round", () => {
@@ -183,5 +201,43 @@ describe("recomputeBuchholz", () => {
     const history: SwissHistoryEntry[] = [{ round: 1, aId: "a", bId: null }];
     const result = recomputeBuchholz(entrants, history);
     expect(result[0]!.buchholz).toBe(0);
+    expect(result[0]!.buchholzMedian).toBe(0);
+  });
+
+  it("fills the median-buchholz without the best and the worst opponent", () => {
+    const entrants: SwissEntrant[] = [
+      makeEntrant("a", 1, { wins: 3 }),
+      makeEntrant("b", 2, { wins: 4 }),
+      makeEntrant("c", 3, { wins: 2 }),
+      makeEntrant("d", 4, { wins: 0 }),
+      makeEntrant("e", 5, { wins: 1 }),
+    ];
+    // a played b (4 wins), c (2), d (0) and e (1), then had a bye.
+    const history: SwissHistoryEntry[] = [
+      { round: 1, aId: "a", bId: "b" },
+      { round: 2, aId: "c", bId: "a" },
+      { round: 3, aId: "a", bId: "d" },
+      { round: 4, aId: "a", bId: "e" },
+      { round: 5, aId: "a", bId: null },
+    ];
+    const a = recomputeBuchholz(entrants, history).find((e) => e.id === "a")!;
+    expect(a.buchholz).toBe(700);
+    // 4 + 2 + 0 + 1 without the 4 and the 0; the bye is no opponent, so it is not the lowest score dropped.
+    expect(a.buchholzMedian).toBe(300);
+  });
+});
+
+describe("medianBuchholz", () => {
+  it("drops the highest and the lowest score", () => {
+    expect(medianBuchholz([3, 1, 2, 5])).toBe(5);
+    // Only one of two equal highest (or lowest) scores is dropped.
+    expect(medianBuchholz([2, 2, 2])).toBe(2);
+    expect(medianBuchholz([4, 4, 1, 1])).toBe(5);
+  });
+
+  it("keeps every score with fewer than three opponents", () => {
+    expect(medianBuchholz([])).toBe(0);
+    expect(medianBuchholz([3])).toBe(3);
+    expect(medianBuchholz([3, 1])).toBe(4);
   });
 });
