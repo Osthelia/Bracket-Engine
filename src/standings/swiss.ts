@@ -8,12 +8,12 @@
  * @link      https://github.com/Osthelia/Bracket-Engine
  */
 
-import type { StandingsCalculator, StandingsEntry, StandingsTiebreaker, RankedStandingsEntry } from "./types";
+import type { StandingsCalculator, StandingsEntry, StandingsTiebreaker, RankedStandingsEntry, RankOptions } from "./types";
 import { rankEntries } from "./rank";
 
 export type SwissStandingsTiebreaker = StandingsTiebreaker;
 
-export interface SwissStandingsConfig {
+export interface SwissStandingsConfig extends RankOptions {
   tiebreakers: readonly SwissStandingsTiebreaker[];
 }
 
@@ -21,7 +21,7 @@ export interface SwissStandingsConfig {
 export function createSwissStandings(config: SwissStandingsConfig): StandingsCalculator {
   return {
     recompute(entries: StandingsEntry[]): RankedStandingsEntry[] {
-      return rankEntries(entries, config.tiebreakers);
+      return rankEntries(entries, config.tiebreakers, config);
     },
   };
 }

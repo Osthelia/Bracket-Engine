@@ -1,4 +1,5 @@
 import type { SlotSource } from "../stage/stage-graph";
+import type { BracketForfeit } from "../view/bracket-view";
 
 // Every text the components show. Pass a partial object to translate, anything missing falls back to English.
 export interface ViewerLabels {
@@ -10,6 +11,9 @@ export interface ViewerLabels {
   qualified: (team: string, destination: string) => string;
   qualifiedWinner: (destination: string) => string;
   qualifiedLoser: (destination: string) => string;
+  // Short mark shown instead of a score, and what it stands for
+  forfeitMark: (kind: BracketForfeit) => string;
+  forfeitName: (kind: BracketForfeit) => string;
   // Name of a generated match from its key ("upperRound", { round: 2 })
   matchName: (key: string, params: Record<string, number>) => string;
 }
@@ -81,6 +85,8 @@ const MATCH_NAMES: Record<string, (p: Record<string, number>) => string> = {
   decider: () => "Decider",
 };
 
+const FORFEIT_NAMES: Record<BracketForfeit, string> = { forfeit: "Forfeit", no_show: "No show", disqualification: "Disqualification" };
+
 export const defaultLabels: BracketLabels = {
   viewer: {
     tbd: "TBD",
@@ -91,6 +97,8 @@ export const defaultLabels: BracketLabels = {
     qualified: (team, destination) => `${team} qualified for ${destination}`,
     qualifiedWinner: (destination) => `The winner goes to ${destination}`,
     qualifiedLoser: (destination) => `The loser goes to ${destination}`,
+    forfeitMark: (kind) => (kind === "disqualification" ? "DQ" : "FF"),
+    forfeitName: (kind) => FORFEIT_NAMES[kind],
     matchName: (key, params) => MATCH_NAMES[key]?.(params) ?? key,
   },
   editor: {

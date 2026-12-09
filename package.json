@@ -1,6 +1,6 @@
 {
   "name": "@osthelia/bracket-engine",
-  "version": "1.3.0",
+  "version": "1.5.0",
   "description": "Tournament bracket engine: generators, validation, standings, match resolution, and React viewer/editor components.",
   "license": "MIT",
   "author": "Osthelia",
@@ -12,9 +12,18 @@
     "url": "https://github.com/Osthelia/Bracket-Engine/issues"
   },
   "homepage": "https://github.com/Osthelia/Bracket-Engine#readme",
-  "keywords": ["bracket", "tournament", "esport", "swiss", "double-elimination", "round-robin"],
+  "keywords": [
+    "bracket",
+    "tournament",
+    "esport",
+    "swiss",
+    "double-elimination",
+    "round-robin"
+  ],
   "type": "module",
-  "sideEffects": ["**/*.css"],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -27,7 +36,12 @@
       "import": "./dist/react/index.js"
     }
   },
-  "files": ["dist", "LICENSE.md", "README.md", "CHANGELOG.md"],
+  "files": [
+    "dist",
+    "LICENSE.md",
+    "README.md",
+    "CHANGELOG.md"
+  ],
   "engines": {
     "node": ">=20"
   },
@@ -42,8 +56,12 @@
     "react": "^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@xyflow/react": { "optional": true },
-    "react": { "optional": true }
+    "@xyflow/react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

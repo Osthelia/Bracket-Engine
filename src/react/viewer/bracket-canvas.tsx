@@ -111,6 +111,7 @@ function Canvas({ containers, matchHref, t }: { containers: BracketContainerView
           scoreA: m.scoreA,
           scoreB: m.scoreB,
           winnerSide: m.winnerId === null ? null : m.winnerId === m.entrantA?.id ? "a" : m.winnerId === m.entrantB?.id ? "b" : null,
+          forfeit: m.forfeit ? { mark: t.forfeitMark(m.forfeit), name: t.forfeitName(m.forfeit) } : null,
           tbdLabel,
           href: matchHref ? matchHref(m.id) : null,
         },
@@ -251,7 +252,7 @@ function Canvas({ containers, matchHref, t }: { containers: BracketContainerView
           panOnDrag={interactive}
           preventScrolling={interactive}
           fitView
-          fitViewOptions={touch ? { padding: 0.15, nodes: focusIds.map((id) => ({ id })), minZoom: TOUCH_MIN_FIT_ZOOM, maxZoom: 1 } : { padding: 0.08 }}
+          fitViewOptions={touch ? { padding: 0.15, nodes: focusIds.map((id) => ({ id })), minZoom: TOUCH_MIN_FIT_ZOOM, maxZoom: 1 } : { padding: { x: 0.08, top: 0.08, bottom: "48px" }, maxZoom: 1 }}
           minZoom={MIN_ZOOM}
           colorMode={colorMode}
           proOptions={{ hideAttribution: true }}

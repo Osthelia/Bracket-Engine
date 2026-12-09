@@ -3,23 +3,25 @@
  *
  * Orders a group by match record, then breaks each tie with the tiebreaker
  * chain. Whenever a rule splits a tie, every smaller group still tied starts
- * the chain again, with the head to head recomputed between its own teams.
+ * the chain again, with the head to head recomputed between its own teams,
+ * unless the reset is turned off.
  *
  * @copyright Copyright (c) 2026 Osthelia — Bracket-Engine
  * @license   https://github.com/Osthelia/Bracket-Engine/blob/main/LICENSE.md MIT
  * @link      https://github.com/Osthelia/Bracket-Engine
  */
 
-import type { HeadToHeadRecord, RankedStandingsEntry, StandingsEntry, StandingsTiebreaker } from "./types";
+import type { HeadToHeadRecord, RankedStandingsEntry, RankOptions, StandingsEntry, StandingsTiebreaker } from "./types";
 
 /** Game Changers rules. The head to head map and round difference only apply to two team ties.
  *  Teams still tied after the chain share their rank, a decider match has to settle them. */
 export const GAME_CHANGERS_TIEBREAKERS = ["head_to_head", "h2h_map_diff", "h2h_round_diff", "map_diff", "round_diff"] as const satisfies readonly StandingsTiebreaker[];
 
-export function rankEntries(entries: StandingsEntry[], tiebreakers: readonly StandingsTiebreaker[]): RankedStandingsEntry[] {
+export function rankEntries(entries: StandingsEntry[], tiebreakers: readonly StandingsTiebreaker[], options: RankOptions = {}): RankedStandingsEntry[] {
+  const reset = options.tiebreakerReset ?? true;
   // Same match record first: more wins, then fewer losses.
   const records = splitBy(entries, (e) => [e.wins, -e.losses]);
-  const blocks = records.flatMap((group) => breakTie(group, tiebreakers));
+  const blocks = records.flatMap((group) => breakTie(group, tiebreakers, reset));
 
   const ranked: RankedStandingsEntry[] = [];
   for (const block of blocks) {
@@ -31,11 +33,13 @@ export function rankEntries(entries: StandingsEntry[], tiebreakers: readonly Sta
 }
 
 /** Blocks ordered best first, a block of several entries being a tie the chain cannot break. */
-function breakTie(group: StandingsEntry[], tiebreakers: readonly StandingsTiebreaker[]): StandingsEntry[][] {
+function breakTie(group: StandingsEntry[], tiebreakers: readonly StandingsTiebreaker[], reset: boolean): StandingsEntry[][] {
   if (group.length < 2) return [group];
-  for (const tiebreaker of tiebreakers) {
+  for (const [index, tiebreaker] of tiebreakers.entries()) {
     const parts = applyTiebreaker(group, tiebreaker);
-    if (parts.length > 1) return parts.flatMap((part) => breakTie(part, tiebreakers));
+    if (parts.length < 2) continue;
+    const next = reset ? tiebreakers : tiebreakers.slice(index + 1);
+    return parts.flatMap((part) => breakTie(part, next, reset));
   }
   return [group];
 }
