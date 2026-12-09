@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- New `buchholz_median` tiebreaker (Median-Buchholz, the Harkness system): the opponents' scores without the highest and the lowest one, nothing dropped with fewer than three opponents. Accepted by Swiss standings and Swiss pairing, like `buchholz`.
+- `recomputeBuchholz` also fills `buchholzMedian` (hundredths), read from the new optional `buchholzMedian` of standings and Swiss pairing entries (treated as 0 when omitted).
+- New `head_to_head_points` tiebreaker (Toornament's head to head): the points each tied team took in its matches against the other tied teams, a win 2 and a loss 0 (`HEAD_TO_HEAD_POINTS`). Unlike `head_to_head`, teams that have not all met equally often are compared too. Accepted by round robin and Swiss standings. `head_to_head` is unchanged.
+
 ## 1.2.0
 
 - Ties are broken group by group: when a rule splits a tie, the teams still tied start the chain again between themselves.
