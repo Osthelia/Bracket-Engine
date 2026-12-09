@@ -10,7 +10,7 @@
  * @link      https://github.com/Osthelia/Bracket-Engine
  */
 
-export type SwissTiebreaker = "points" | "buchholz" | "map_diff" | "round_diff" | "seed";
+export type SwissTiebreaker = "points" | "buchholz" | "buchholz_median" | "map_diff" | "round_diff" | "seed";
 
 export interface SwissConfig {
   /** Entrant becomes "qualified" once wins reaches this. `null` = no cap (free-form Swiss). */
@@ -31,6 +31,8 @@ export interface SwissEntrant {
   losses: number;
   /** Stored in hundredths to avoid float drift (matches `group_entries.buchholz`). */
   buchholz: number;
+  /** Median-Buchholz in hundredths (see `medianBuchholz`), treated as 0 when omitted. Filled by `recomputeBuchholz`. */
+  buchholzMedian?: number;
   roundDiff: number;
   /** Maps won minus maps lost, treated as 0 when omitted. */
   mapDiff?: number;
@@ -93,6 +95,7 @@ function tiebreakSort(entrants: SwissEntrant[], tiebreakers: SwissTiebreaker[]):
     for (const tb of tiebreakers) {
       if (tb === "points" && (a.points ?? 0) !== (b.points ?? 0)) return (b.points ?? 0) - (a.points ?? 0);
       if (tb === "buchholz" && a.buchholz !== b.buchholz) return b.buchholz - a.buchholz;
+      if (tb === "buchholz_median" && (a.buchholzMedian ?? 0) !== (b.buchholzMedian ?? 0)) return (b.buchholzMedian ?? 0) - (a.buchholzMedian ?? 0);
       if (tb === "map_diff" && (a.mapDiff ?? 0) !== (b.mapDiff ?? 0)) return (b.mapDiff ?? 0) - (a.mapDiff ?? 0);
       if (tb === "round_diff" && a.roundDiff !== b.roundDiff) return b.roundDiff - a.roundDiff;
       if (tb === "seed" && a.seed !== b.seed) return a.seed - b.seed;
@@ -246,18 +249,32 @@ function pickByeEntrant(candidates: SwissEntrant[]): SwissEntrant {
 }
 
 /**
+ * Median-Buchholz (the Harkness system) from the scores of every opponent faced: their sum without the highest and
+ * the lowest one, so one very strong and one very weak opponent don't decide the tiebreak. With fewer than three
+ * opponents nothing is dropped: there is no middle to keep, and dropping both would leave every entrant at 0.
+ */
+export function medianBuchholz(opponentScores: readonly number[]): number {
+  const sum = opponentScores.reduce((total, score) => total + score, 0);
+  if (opponentScores.length < 3) return sum;
+  return sum - Math.max(...opponentScores) - Math.min(...opponentScores);
+}
+
+/**
  * Recomputes Buchholz for every entrant: sum of the CURRENT win count of
  * every opponent faced so far (a bye counts as 0 contribution, matching
- * standard Swiss Buchholz treatment of byes). Stored in hundredths (int).
+ * standard Swiss Buchholz treatment of byes), and Median-Buchholz from the
+ * same opponents (see `medianBuchholz`; a bye is no opponent, so it is never
+ * the score dropped as the lowest). Both stored in hundredths (int).
  */
 export function recomputeBuchholz(entrants: SwissEntrant[], history: SwissHistoryEntry[]): SwissEntrant[] {
   const winsById = new Map(entrants.map((e) => [e.id, e.wins]));
   return entrants.map((e) => {
-    let sum = 0;
+    const opponentWins: number[] = [];
     for (const h of history) {
-      if (h.aId === e.id && h.bId) sum += winsById.get(h.bId) ?? 0;
-      else if (h.bId === e.id) sum += winsById.get(h.aId) ?? 0;
+      if (h.aId === e.id && h.bId) opponentWins.push(winsById.get(h.bId) ?? 0);
+      else if (h.bId === e.id) opponentWins.push(winsById.get(h.aId) ?? 0);
     }
-    return { ...e, buchholz: sum * 100 };
+    const sum = opponentWins.reduce((total, wins) => total + wins, 0);
+    return { ...e, buchholz: sum * 100, buchholzMedian: medianBuchholz(opponentWins) * 100 };
   });
 }

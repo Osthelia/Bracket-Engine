@@ -11,7 +11,7 @@
 import type { StandingsCalculator, StandingsEntry, StandingsTiebreaker, RankedStandingsEntry, RankOptions } from "./types";
 import { rankEntries } from "./rank";
 
-export type RoundRobinTiebreaker = Exclude<StandingsTiebreaker, "buchholz">;
+export type RoundRobinTiebreaker = Exclude<StandingsTiebreaker, "buchholz" | "buchholz_median">;
 
 export interface RoundRobinStandingsConfig extends RankOptions {
   tiebreakers: readonly RoundRobinTiebreaker[];

@@ -25,6 +25,20 @@ describe("createSwissStandings", () => {
     expect(result.map((r) => r.rank)).toEqual([1, 2, 3]);
   });
 
+  it("ranks by median-buchholz when configured, which can differ from buchholz", () => {
+    // b's full buchholz is higher thanks to one very strong opponent; without the best and worst opponent a is ahead.
+    const entries: StandingsEntry[] = [
+      { id: "a", seed: 1, wins: 3, losses: 2, buchholz: 1200, buchholzMedian: 900, roundDiff: 0 },
+      { id: "b", seed: 2, wins: 3, losses: 2, buchholz: 1400, buchholzMedian: 700, roundDiff: 0 },
+      { id: "c", seed: 3, wins: 3, losses: 2, buchholz: 1000, roundDiff: 0 },
+    ];
+    const median = createSwissStandings({ tiebreakers: ["buchholz_median", "seed"] }).recompute(entries);
+    // c has no median value: treated as 0.
+    expect(median.map((r) => r.id)).toEqual(["a", "b", "c"]);
+    const full = createSwissStandings({ tiebreakers: ["buchholz", "seed"] }).recompute(entries);
+    expect(full.map((r) => r.id)).toEqual(["b", "a", "c"]);
+  });
+
   it("falls through to seed when wins and buchholz and round_diff all tie", () => {
     const calc = createSwissStandings({ tiebreakers: ["buchholz", "round_diff", "seed"] });
     const entries: StandingsEntry[] = [
