@@ -26,14 +26,16 @@ const QUALIFIER_GAP = 8;
 const NODE_TYPES = { match: MatchNode, qualifier: QualifierNode, lane: LaneNode };
 const EDGE_TYPES = { elbow: ElbowEdge };
 
-// Live matches, else the first round still waiting for a result, else the last round: where a phone lands
+// Live matches, else the first round still waiting for a result, else the first round while nothing is played
+// (a preview with empty slots) and the last one after: where a phone lands
 function focusMatchIds(matches: BracketMatchView[]): string[] {
   if (matches.length === 0) return [];
   const live = matches.filter((m) => m.status === "live");
   if (live.length > 0) return live.map((m) => m.id);
   const waiting = matches.filter((m) => m.status !== "completed" && m.entrantA && m.entrantB);
   const pool = waiting.length > 0 ? waiting : matches;
-  const round = waiting.length > 0 ? Math.min(...pool.map((m) => m.round)) : Math.max(...pool.map((m) => m.round));
+  const atStart = waiting.length > 0 || !matches.some((m) => m.status === "completed");
+  const round = atStart ? Math.min(...pool.map((m) => m.round)) : Math.max(...pool.map((m) => m.round));
   return pool.filter((m) => m.round === round).map((m) => m.id);
 }
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1
+
+- Viewer: on a phone, a bracket where nothing is played yet opens on its first round, no longer on the final.
+
 ## 1.5.0
 
 - New `buchholz_median` tiebreaker (Median-Buchholz, the Harkness system): the opponents' scores without the highest and the lowest one, nothing dropped with fewer than three opponents. Accepted by Swiss standings and Swiss pairing, like `buchholz`.
